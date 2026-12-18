@@ -437,3 +437,32 @@ document.addEventListener("DOMContentLoaded", () => {
   const quizzes = window.AbhyaasStorage.getQuizzes();
   totalElement.textContent = quizzes.length;
 });
+
+// Abhyaas Theme Toggle
+document.addEventListener("DOMContentLoaded", () => {
+  const themeButton = document.getElementById("themeToggle");
+
+  if (!themeButton) return;
+
+  const savedTheme = localStorage.getItem("abhyaasTheme") || "light";
+
+  function applyTheme(theme) {
+    document.body.classList.remove("light", "dark");
+    document.body.classList.add(theme);
+
+    themeButton.textContent = theme === "dark" ? "☀️" : "🌙";
+    themeButton.setAttribute("aria-pressed", String(theme === "dark"));
+  }
+
+  applyTheme(savedTheme);
+
+  themeButton.addEventListener("click", () => {
+    const nextTheme = document.body.classList.contains("dark")
+      ? "light"
+      : "dark";
+
+    localStorage.setItem("abhyaasTheme", nextTheme);
+    applyTheme(nextTheme);
+  });
+});
+

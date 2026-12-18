@@ -407,3 +407,25 @@ The answer must be a zero-based option index from 0 to 3.
   }
 })();
 
+// Abhyaas Mobile Menu
+document.addEventListener("DOMContentLoaded", () => {
+  const menuToggle = document.getElementById("menuToggle");
+  const navigation = document.getElementById("mainNavigation");
+
+  if (!menuToggle || !navigation) return;
+
+  menuToggle.addEventListener("click", () => {
+    const isOpen = navigation.classList.toggle("open");
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    menuToggle.textContent = isOpen ? "✕" : "☰";
+  });
+
+  navigation.querySelectorAll("button").forEach(button => {
+    button.addEventListener("click", () => {
+      navigation.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.textContent = "☰";
+    });
+  });
+});
+

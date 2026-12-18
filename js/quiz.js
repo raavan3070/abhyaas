@@ -128,6 +128,8 @@ window.AbhyaasQuiz = {
     let score = 0;
     let wrong = 0;
     let skipped = 0;
+    const wrongQuestions = [];
+    const skippedQuestions = [];
 
     this.current.questions.forEach((item, index) => {
       const selected = document.querySelector(
@@ -149,14 +151,32 @@ window.AbhyaasQuiz = {
       }
 
       if (selected) {
-        if (Number(selected.value) === answer) {
-          score++;
-        } else {
-          wrong++;
-          selected.parentElement.classList.add("bad");
-        }
-      } else {
-        skipped++;
+  if (Number(selected.value) === answer) {
+    score++;
+  } else {
+    wrong++;
+    selected.parentElement.classList.add("bad");
+
+    wrongQuestions.push({
+      quizId: this.current.id,
+      questionIndex: index,
+      question: item,
+      quizTitle: this.current.title,
+      subject: this.current.subject,
+      revised: false
+    });
+  }
+} else {
+  skipped++;
+
+  skippedQuestions.push({
+    quizId: this.current.id,
+    questionIndex: index,
+    question: item,
+    quizTitle: this.current.title,
+    subject: this.current.subject,
+    revised: false
+  });
       }
 
       const explanation = this.$("ex" + index);
@@ -170,7 +190,35 @@ window.AbhyaasQuiz = {
     });
 
     const total = this.current.questions.length;
+    // SAVE WRONG AND SKIPPED QUESTIONS
+const oldWrong = window.AbhyaasStorage.get(
+  "abhyaasWrongQuestions", []
+);
 
+const oldSkipped = window.AbhyaasStorage.get(
+  "abhyaasSkippedQuestions", []
+);
+
+const mergeQuestions = (oldList, newList) => {
+  const updated = oldList.filter(old =>
+    !newList.some(item =>
+      item.quizId === old.quizId &&
+      item.questionIndex === old.questionIndex
+    )
+  );
+
+  return [...updated, ...newList];
+};
+
+window.AbhyaasStorage.set(
+  "abhyaasWrongQuestions",
+  mergeQuestions(oldWrong, wrongQuestions)
+);
+
+window.AbhyaasStorage.set(
+  "abhyaasSkippedQuestions",
+  mergeQuestions(oldSkipped, skippedQuestions)
+);
     this.$("result").textContent =
       `Score: ${score}/${total}  ` +
       `(✅ ${score}  ❌ ${wrong}  ⏭ ${skipped})`;
@@ -184,7 +232,36 @@ window.AbhyaasQuiz = {
   stop() {
     clearInterval(this.timerId);
   },
+  // REVISION MANAGEMENT
+  getRevisionQuestions(type) {
+    const key = type === "wrong"
+      ? "abhyaasWrongQuestions"
+      : "abhyaasSkippedQuestions";
 
+    return window.AbhyaasStorage.get(key, [])
+      .filter(item => !item.revised);
+  },
+
+  markRevised(type, quizId, questionIndex) {
+    const key = type === "wrong"
+      ? "abhyaasWrongQuestions"
+      : "abhyaasSkippedQuestions";
+
+    const questions = window.AbhyaasStorage.get(key, []);
+
+    const updated = questions.map(item => {
+      if (
+        item.quizId === quizId &&
+        item.questionIndex === questionIndex
+      ) {
+        return { ...item, revised: true };
+      }
+
+      return item;
+    });
+
+    return window.AbhyaasStorage.set(key, updated);
+  },
   getCurrent() {
     return this.current;
   }

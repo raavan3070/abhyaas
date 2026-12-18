@@ -466,3 +466,37 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
+// Abhyaas Exam Selection
+document.addEventListener("DOMContentLoaded", () => {
+  const examCards = document.querySelectorAll(".exam-card");
+  const subjectSelect = document.getElementById("subject");
+  const extraInput = document.getElementById("extra");
+
+  examCards.forEach(card => {
+    card.addEventListener("click", () => {
+      examCards.forEach(item => item.classList.remove("selected"));
+      card.classList.add("selected");
+
+      const exam = card.dataset.exam;
+
+      if (extraInput) {
+        extraInput.value = extraInput.value
+          .replace(/Exam target:.*(\n|$)/g, "")
+          .trim();
+
+        extraInput.value =
+          (extraInput.value ? extraInput.value + "\n" : "") +
+          "Exam target: " + exam;
+      }
+
+      if (subjectSelect) {
+        subjectSelect.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+      }
+    });
+  });
+});
+
+

@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mera Quiz Maker</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  #net{display:none;background:#f59e0b;color:#1b1f2a;border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+  :root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mut:#6b7280;--pri:#4f46e5;--ok:#16a34a;--bad:#dc2626;--bd:#e5e7eb}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#181c2e;--tx:#e8eaf2;--mut:#9aa3b8;--bd:#2a3050}}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+  .wrap{max-width:760px;margin:0 auto;padding:16px}
+  h1{font-size:22px;margin:8px 0 16px}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+  input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:15px}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  button{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:15px;cursor:pointer;margin-top:12px}
+  button.sec{background:transparent;color:var(--pri);border:1px solid var(--pri)}
+  button:disabled{opacity:.5}
+  .tabs{display:flex;gap:8px;margin-bottom:12px}
+  .tabs button{margin:0;flex:1}
+  .q{margin-bottom:18px}
+  .q .t{font-weight:600;margin-bottom:8px;white-space:pre-wrap}
+  .opt{display:block;border:1px solid var(--bd);border-radius:10px;padding:10px;margin:6px 0;cursor:pointer}
+  .opt input{width:auto;margin-right:8px}
+  .opt.ok{border-color:var(--ok);background:rgba(22,163,74,.12)}
+  .opt.bad{border-color:var(--bad);background:rgba(220,38,38,.12)}
+  .exp{margin-top:8px;font-size:14px;color:var(--mut);white-space:pre-wrap}
+  .badge{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mut);margin-left:6px}
+  #timer{position:sticky;top:0;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:600;display:none}
+  .hist{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding:8px 0;gap:8px}
+  .hist:last-child{border:0}
+  .hist small{color:var(--mut)}
+  .hist button{margin:0;padding:6px 10px;font-size:13px}
+  .score{font-size:20px;font-weight:700}
+  .msg{font-size:14px;color:var(--mut)}
+  .err{color:var(--bad)}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📝 Mera Quiz Maker</h1>
+  <div id="net">📴 Offline ho. Saved quizzes khel sakte ho, naya quiz banane ke liye internet chahiye.</div>
+
+  <div class="tabs">
+    <button class="sec" data-tab="make">Naya Quiz</button>
+    <button class="sec" data-tab="hist">Purane Quiz</button>
+    <button class="sec" data-tab="set">Settings</button>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="tab-set" class="card hide">
+    <b>Settings</b>
+    <label>Gemini API Key (free: aistudio.google.com/apikey)</label>
+    <input id="key" type="password" placeholder="AIza...">
+    <label>Model</label>
+    <input id="model" placeholder="gemini-2.5-flash">
+    <div class="msg">Key sirf tumhare browser me save hoti hai (localStorage). Kisi ko share mat karna. Agar model error de to naya model name yahan daal dena.</div>
+    <button id="saveSet">Save</button>
+  </div>
+
+  <!-- MAKE -->
+  <div id="tab-make">
+    <div class="card">
+      <label>Subject</label>
+      <select id="subject">
+        <option>Maths</option><option>Reasoning</option><option>English</option>
+        <option>General Awareness / GK</option><option>History</option><option>Geography</option>
+        <option>Polity</option><option>Economics</option><option>Physics</option>
+        <option>Chemistry</option><option>Biology</option><option>Current Affairs</option><option>Other</option>
+      </select>
+      <label>Topic (optional, e.g. Ratio and Proportion)</label>
+      <input id="topic" placeholder="Topic ka naam">
+      <label>PDF / photo upload (optional, multiple chalega: annotated, plain, notes)</label>
+      <input id="files" type="file" multiple accept="application/pdf,image/*">
+      <label>Extra instruction (optional)</label>
+      <textarea id="extra" rows="2" placeholder="e.g. SSC CGL tier-1 level, shortcut method explanation me do"></textarea>
+      <div class="row">
+        <div><label>Basic</label><input id="nb" type="number" min="0" value="10"></div>
+        <div><label>Medium</label><input id="nm" type="number" min="0" value="10"></div>
+        <div><label>Hard</label><input id="nh" type="number" min="0" value="0"></div>
+      </div>
+      <div class="row">
+        <div><label>Language</label>
+          <select id="lang"><option>Hinglish</option><option>English</option><option>Hindi</option></select></div>
+        <div><label>Timer (min, 0 = off)</label><input id="mins" type="number" min="0" value="0"></div>
+      </div>
+      <button id="gen">Quiz Banao</button>
+      <div id="status" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="tab-hist" class="card hide">
+    <b>Saved Quizzes</b>
+    <div id="histList"></div>
+    <div class="row">
+      <button class="sec" id="exp">Backup download</button>
+      <button class="sec" id="impBtn">Backup restore</button>
+    </div>
+    <input id="imp" type="file" accept="application/json" class="hide">
+    <div class="msg">Backup se quizzes ek device se doosre device me le ja sakte ho.</div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quizBox" class="card hide">
+    <div id="timer"></div>
+    <div id="quizTitle" style="font-weight:700;margin-bottom:12px"></div>
+    <div id="qs"></div>
+    <button id="submit">Submit</button>
+    <button id="retry" class="sec hide">Dobara Try Karo</button>
+    <div id="result" class="score"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let current = null, timerId = null, submitted = false;
+
+// ---------- tabs ----------
+function showTab(t){
+  ['make','hist','set'].forEach(x => $('tab-'+x).classList.toggle('hide', x!==t));
+  if(t==='hist') renderHist();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+// ---------- settings ----------
+$('key').value = store.get('gkey','');
+$('model').value = store.get('gmodel','gemini-2.5-flash');
+$('saveSet').onclick = () => {
+  store.set('gkey', $('key').value.trim());
+  store.set('gmodel', $('model').value.trim() || 'gemini-2.5-flash');
+  alert('Saved'); showTab('make');
+};
+if(!store.get('gkey','')) showTab('set');
+
+// ---------- helpers ----------
+const toB64 = f => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(r.result.split(',')[1]);
+  r.onerror = rej;
+  r.readAsDataURL(f);
+});
+function parseJSON(t){
+  t = t.trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+  return JSON.parse(t);
+}
+
+// ---------- generate ----------
+$('gen').onclick = async () => {
+  const key = store.get('gkey',''), model = store.get('gmodel','gemini-2.5-flash');
+  if(!key){ showTab('set'); return; }
+  if(!navigator.onLine){ $('status').className='msg err'; $('status').textContent='Internet nahi hai. Naya quiz banane ke liye online aao.'; return; }
+  const nb = +$('nb').value||0, nm = +$('nm').value||0, nh = +$('nh').value||0;
+  const total = nb+nm+nh;
+  if(total<1){ $('status').textContent='Kam se kam 1 question chahiye.'; return; }
+  const files = [...$('files').files];
+  const topic = $('topic').value.trim();
+  if(!files.length && !topic){ $('status').textContent='PDF/photo upload karo ya topic likho.'; return; }
+
+  $('gen').disabled = true;
+  $('status').className = 'msg';
+  $('status').textContent = 'Quiz ban raha hai... 20-60 sec lag sakte hain.';
+
+  try{
+    const parts = [];
+    for(const f of files){
+      parts.push({inline_data:{mime_type: f.type || 'application/pdf', data: await toB64(f)}});
+    }
+    const prompt =
+`You are an expert exam-prep question setter for Indian competitive exams (SSC CGL, CDS, CAPF etc.).
+Subject: ${$('subject').value}
+Topic: ${topic || '(infer from the attached material)'}
+${files.length ? 'Attached material is class notes / solved questions of a lecture. Create NEW questions of the SAME type and pattern as the ones in it. Do not copy questions verbatim; change numbers, contexts and wording.' : 'No material attached, so create questions from the topic.'}
+Create exactly ${total} multiple-choice questions: ${nb} basic, ${nm} medium, ${nh} hard.
+Each question has exactly 4 options and exactly one correct option.
+Language of questions and explanations: ${$('lang').value}. Keep maths in plain text (use /, ^, sqrt()).
+Explanation must show a short correct working or reasoning, including a shortcut where one exists.
+Double-check every calculation and make sure the marked answer is actually correct.
+${$('extra').value ? 'Extra instructions: ' + $('extra').value : ''}
+Return ONLY valid JSON, no markdown, in this exact shape:
+{"title":"string","questions":[{"level":"basic|medium|hard","q":"string","options":["A","B","C","D"],"answer":0,"explanation":"string"}]}
+"answer" is the zero-based index of the correct option.`;
+    parts.push({text: prompt});
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+    const resp = await fetch(url, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        contents:[{role:'user', parts}],
+        generationConfig:{responseMimeType:'application/json', temperature:0.7}
+      })
+    });
+    const data = await resp.json();
+    if(!resp.ok) throw new Error(data?.error?.message || ('HTTP '+resp.status));
+    const text = data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('') || '';
+    if(!text) throw new Error('Khaali response aaya. Dobara try karo ya chhoti file do.');
+    const quiz = parseJSON(text);
+    if(!quiz.questions || !quiz.questions.length) throw new Error('Questions nahi mile.');
+    quiz.id = Date.now();
+    quiz.subject = $('subject').value;
+    quiz.mins = +$('mins').value||0;
+    const all = store.get('quizzes',[]);
+    all.unshift(quiz);
+    store.set('quizzes', all.slice(0,30));
+    $('status').textContent = '';
+    startQuiz(quiz);
+  }catch(e){
+    $('status').className = 'msg err';
+    $('status').textContent = 'Error: ' + e.message;
+  }finally{
+    $('gen').disabled = false;
+  }
+};
+
+// ---------- quiz ----------
+function startQuiz(q){
+  current = q; submitted = false;
+  ['make','hist','set'].forEach(x => $('tab-'+x).classList.add('hide'));
+  $('quizBox').classList.remove('hide');
+  $('quizTitle').textContent = (q.title || 'Quiz') + ' — ' + q.questions.length + ' questions';
+  $('result').textContent = '';
+  $('retry').classList.add('hide');
+  $('submit').classList.remove('hide');
+  const box = $('qs'); box.innerHTML = '';
+  q.questions.forEach((it, i) => {
+    const d = document.createElement('div'); d.className = 'q';
+    const t = document.createElement('div'); t.className = 't';
+    t.textContent = (i+1) + '. ' + it.q;
+    const b = document.createElement('span'); b.className = 'badge'; b.textContent = it.level || '';
+    t.appendChild(b); d.appendChild(t);
+    it.options.forEach((o, j) => {
+      const l = document.createElement('label'); l.className = 'opt';
+      const r = document.createElement('input'); r.type = 'radio'; r.name = 'q'+i; r.value = j;
+      l.appendChild(r); l.appendChild(document.createTextNode(String.fromCharCode(65+j) + ') ' + o));
+      d.appendChild(l);
+    });
+    const ex = document.createElement('div'); ex.className = 'exp hide'; ex.id = 'ex'+i;
+    d.appendChild(ex);
+    box.appendChild(d);
+  });
+  window.scrollTo(0,0);
+  startTimer(q.mins||0);
+}
+
+function startTimer(mins){
+  clearInterval(timerId);
+  const el = $('timer');
+  if(!mins){ el.style.display='none'; return; }
+  let left = mins*60; el.style.display='block';
+  const tick = () => {
+    const m = String(Math.floor(left/60)).padStart(2,'0'), s = String(left%60).padStart(2,'0');
+    el.textContent = '⏱ ' + m + ':' + s;
+    if(left<=0){ clearInterval(timerId); if(!submitted) grade(); }
+    left--;
+  };
+  tick(); timerId = setInterval(tick, 1000);
+}
+
+function grade(){
+  submitted = true; clearInterval(timerId);
+  let score = 0, wrong = 0, skipped = 0;
+  current.questions.forEach((it, i) => {
+    const sel = document.querySelector(`input[name=q${i}]:checked`);
+    const labels = document.querySelectorAll(`input[name=q${i}]`);
+    labels.forEach(r => { r.disabled = true; });
+    const ans = +it.answer;
+    labels[ans].parentElement.classList.add('ok');
+    if(sel){
+      if(+sel.value === ans) score++;
+      else { wrong++; sel.parentElement.classList.add('bad'); }
+    } else skipped++;
+    const ex = $('ex'+i); ex.classList.remove('hide');
+    ex.textContent = 'Answer: ' + String.fromCharCode(65+ans) + '\n' + (it.explanation || '');
+  });
+  const n = current.questions.length;
+  $('result').textContent = `Score: ${score}/${n}  (✅ ${score}  ❌ ${wrong}  ⏭ ${skipped})`;
+  $('submit').classList.add('hide');
+  $('retry').classList.remove('hide');
+  window.scrollTo(0,0);
+}
+$('submit').onclick = grade;
+$('retry').onclick = () => startQuiz(current);
+
+// ---------- history ----------
+function renderHist(){
+  const list = $('histList'); list.innerHTML = '';
+  const all = store.get('quizzes',[]);
+  if(!all.length){ list.textContent = 'Abhi koi quiz nahi.'; return; }
+  all.forEach(q => {
+    const row = document.createElement('div'); row.className = 'hist';
+    const info = document.createElement('div');
+    info.textContent = q.title || 'Quiz';
+    const sm = document.createElement('small');
+    sm.textContent = ' ' + (q.subject||'') + ' • ' + q.questions.length + ' Q • ' + new Date(q.id).toLocaleDateString();
+    info.appendChild(document.createElement('br')); info.appendChild(sm);
+    const go = document.createElement('button'); go.textContent = 'Khelo';
+    go.onclick = () => startQuiz(q);
+    const del = document.createElement('button'); del.className = 'sec'; del.textContent = 'Delete';
+    del.onclick = () => { store.set('quizzes', store.get('quizzes',[]).filter(x => x.id !== q.id)); renderHist(); };
+    const act = document.createElement('div'); act.append(go, ' ', del);
+    row.append(info, act); list.appendChild(row);
+  });
+}
+
+// ---------- backup / restore ----------
+$('exp').onclick = () => {
+  const blob = new Blob([JSON.stringify(store.get('quizzes',[]))], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'quiz-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('impBtn').onclick = () => $('imp').click();
+$('imp').onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const arr = JSON.parse(await f.text());
+    if(!Array.isArray(arr)) throw new Error('bad');
+    const have = store.get('quizzes',[]);
+    const ids = new Set(have.map(q => q.id));
+    const merged = have.concat(arr.filter(q => q && q.id && Array.isArray(q.questions) && !ids.has(q.id)));
+    merged.sort((a,b) => b.id - a.id);
+    store.set('quizzes', merged.slice(0,60));
+    renderHist(); alert('Restore ho gaya');
+  }catch(err){ alert('File sahi nahi hai'); }
+  e.target.value = '';
+};
+
+// ---------- online/offline + PWA ----------
+function netUI(){ $('net').style.display = navigator.onLine ? 'none' : 'block'; }
+window.addEventListener('online', netUI); window.addEventListener('offline', netUI); netUI();
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+// back to menu when tabs clicked during quiz
+document.querySelectorAll('.tabs button').forEach(b => {
+  const old = b.onclick;
+  b.onclick = () => { $('quizBox').classList.add('hide'); clearInterval(timerId); old(); };
+});
+</script>
+</body>
+</html>

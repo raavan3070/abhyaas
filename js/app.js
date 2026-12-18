@@ -428,4 +428,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+// Abhyaas Dashboard Statistics
+document.addEventListener("DOMContentLoaded", () => {
+  const totalElement = document.getElementById("totalQuizzes");
 
+  if (!totalElement || !window.AbhyaasStorage) return;
+
+  const quizzes = window.AbhyaasStorage.getQuizzes();
+  totalElement.textContent = quizzes.length;
+});

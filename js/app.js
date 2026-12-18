@@ -1,1 +1,409 @@
-// Abhyaas - Main Application
+
+ // Abhyaas - Main Application
+
+(() => {
+  const $ = id => document.getElementById(id);
+
+  const storage = window.AbhyaasStorage;
+  const settings = window.AbhyaasSettings;
+  const quizManager = window.AbhyaasQuiz;
+
+  function showTab(tab) {
+    ["make", "hist", "set"].forEach(name => {
+      $("tab-" + name).classList.toggle("hide", name !== tab);
+    });
+
+    $("quizBox").classList.add("hide");
+    quizManager.stop();
+
+    if (tab === "hist") renderHistory();
+  }
+
+  function setupTabs() {
+    document.querySelectorAll(".tabs button").forEach(button => {
+      button.addEventListener("click", () => {
+        showTab(button.dataset.tab);
+      });
+    });
+  }
+
+  // SETTINGS
+  function setupSettings() {
+    $("key").value = settings.getApiKey();
+    $("model").value = settings.getModel();
+
+    $("saveSet").addEventListener("click", () => {
+      const saved = settings.save(
+        $("key").value,
+        $("model").value
+      );
+
+      if (!saved) {
+        alert("Settings save nahi hui. Storage check karo.");
+        return;
+      }
+
+      alert("Settings saved!");
+      showTab("make");
+    });
+
+    if (!settings.getApiKey()) showTab("set");
+  }
+
+  // FILE CONVERSION
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        resolve(reader.result.split(",")[1]);
+      };
+
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function parseJSON(text) {
+    const cleaned = text.trim()
+      .replace(/^```(?:json)?/i, "")
+      .replace(/```$/, "")
+      .trim();
+
+    return JSON.parse(cleaned);
+  }
+
+  // AI QUIZ GENERATION
+  async function generateQuiz() {
+    const button = $("gen");
+    const status = $("status");
+    const key = settings.getApiKey();
+    const model = settings.getModel();
+
+    if (!key) {
+      showTab("set");
+      status.textContent = "Pehle Gemini API key save karo.";
+      return;
+    }
+
+    if (!navigator.onLine) {
+      status.className = "msg err";
+      status.textContent = "Naya quiz banane ke liye internet chahiye.";
+      return;
+    }
+
+    const basic = Number($("nb").value) || 0;
+    const medium = Number($("nm").value) || 0;
+    const hard = Number($("nh").value) || 0;
+    const total = basic + medium + hard;
+
+    if (total < 1) {
+      status.textContent = "Kam se kam 1 question select karo.";
+      return;
+    }
+
+    if (total > 100) {
+      status.textContent = "Ek quiz mein maximum 100 questions rakho.";
+      return;
+    }
+
+    const files = Array.from($("files").files);
+    const topic = $("topic").value.trim();
+
+    if (!files.length && !topic) {
+      status.textContent = "Topic likho ya PDF/photo upload karo.";
+      return;
+    }
+
+    button.disabled = true;
+    status.className = "msg";
+    status.textContent = "Quiz ban raha hai... thoda wait karo.";
+
+    try {
+      const parts = [];
+
+      for (const file of files) {
+        parts.push({
+          inline_data: {
+            mime_type: file.type || "application/pdf",
+            data: await fileToBase64(file)
+          }
+        });
+      }
+
+      const prompt = `
+You are an expert exam-prep question setter for Indian competitive exams.
+
+Subject: ${$("subject").value}
+Topic: ${topic || "(infer from attached material)"}
+
+${files.length
+  ? "Use the attached study material to create NEW questions of the same type and pattern. Do not copy questions verbatim."
+  : "Create questions from the given topic."}
+
+Create exactly ${total} multiple-choice questions:
+${basic} basic, ${medium} medium, ${hard} hard.
+
+Each question must have exactly 4 options and exactly one correct answer.
+Language: ${$("lang").value}
+Keep maths in plain text using /, ^ and sqrt().
+Give short, correct explanations and show useful shortcuts where possible.
+Double-check all calculations and answers.
+
+Extra instructions: ${$("extra").value || "None"}
+
+Return ONLY valid JSON in this format:
+{
+  "title": "string",
+  "questions": [
+    {
+      "level": "basic",
+      "q": "Question",
+      "options": ["A", "B", "C", "D"],
+      "answer": 0,
+      "explanation": "Explanation"
+    }
+  ]
+}
+
+The answer must be a zero-based option index from 0 to 3.
+`;
+
+      parts.push({ text: prompt });
+
+      const url =
+        "https://generativelanguage.googleapis.com/v1beta/models/" +
+        encodeURIComponent(model) +
+        ":generateContent?key=" +
+        encodeURIComponent(key);
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            temperature: 0.7
+          }
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data?.error?.message || "API request failed: " + response.status
+        );
+      }
+
+      const responseText =
+        data?.candidates?.[0]?.content?.parts
+          ?.map(part => part.text || "")
+          .join("") || "";
+
+      if (!responseText) {
+        throw new Error("AI se empty response mila. Dobara try karo.");
+      }
+
+      const quiz = parseJSON(responseText);
+
+      if (!Array.isArray(quiz.questions) || !quiz.questions.length) {
+        throw new Error("Valid questions nahi mile.");
+      }
+
+      quiz.questions.forEach(question => {
+        if (
+          typeof question.q !== "string" ||
+          !Array.isArray(question.options) ||
+          question.options.length !== 4 ||
+          !Number.isInteger(question.answer) ||
+          question.answer < 0 ||
+          question.answer > 3
+        ) {
+          throw new Error("AI ne invalid question format diya.");
+        }
+      });
+
+      quiz.id = Date.now();
+      quiz.subject = $("subject").value;
+      quiz.mins = Number($("mins").value) || 0;
+
+      const allQuizzes = storage.getQuizzes();
+      allQuizzes.unshift(quiz);
+      storage.saveQuizzes(allQuizzes.slice(0, 30));
+
+      status.textContent = "";
+      $("files").value = "";
+
+      quizManager.start(quiz);
+
+    } catch (error) {
+      status.className = "msg err";
+      status.textContent = "Error: " + error.message;
+
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  // SAVED QUIZZES
+  function renderHistory() {
+    const list = $("histList");
+    list.innerHTML = "";
+
+    const quizzes = storage.getQuizzes();
+
+    if (!quizzes.length) {
+      list.textContent = "Abhi koi saved quiz nahi hai.";
+      return;
+    }
+
+    quizzes.forEach(quiz => {
+      const row = document.createElement("div");
+      row.className = "hist";
+
+      const info = document.createElement("div");
+      info.textContent = quiz.title || "Quiz";
+
+      const small = document.createElement("small");
+      small.textContent =
+        " " + (quiz.subject || "") +
+        " • " + quiz.questions.length +
+        " Q • " +
+        new Date(quiz.id).toLocaleDateString();
+
+      info.appendChild(document.createElement("br"));
+      info.appendChild(small);
+
+      const play = document.createElement("button");
+      play.textContent = "Khelo";
+      play.addEventListener("click", () => quizManager.start(quiz));
+
+      const remove = document.createElement("button");
+      remove.className = "sec";
+      remove.textContent = "Delete";
+
+      remove.addEventListener("click", () => {
+        const updated = storage.getQuizzes()
+          .filter(item => item.id !== quiz.id);
+
+        storage.saveQuizzes(updated);
+        renderHistory();
+      });
+
+      const actions = document.createElement("div");
+      actions.append(play, " ", remove);
+
+      row.append(info, actions);
+      list.appendChild(row);
+    });
+  }
+
+  // BACKUP DOWNLOAD
+  function exportBackup() {
+    const quizzes = storage.getQuizzes();
+
+    const blob = new Blob(
+      [JSON.stringify(quizzes, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download =
+      "abhyaas-backup-" +
+      new Date().toISOString().slice(0, 10) +
+      ".json";
+
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // BACKUP RESTORE
+  function setupRestore() {
+    $("impBtn").addEventListener("click", () => $("imp").click());
+
+    $("imp").addEventListener("change", async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      try {
+        const imported = JSON.parse(await file.text());
+
+        if (!Array.isArray(imported)) {
+          throw new Error("Invalid backup");
+        }
+
+        const valid = imported.filter(item =>
+          item &&
+          item.id &&
+          Array.isArray(item.questions)
+        );
+
+        const existing = storage.getQuizzes();
+        const ids = new Set(existing.map(item => item.id));
+
+        const merged = existing.concat(
+          valid.filter(item => !ids.has(item.id))
+        );
+
+        merged.sort((a, b) => b.id - a.id);
+        storage.saveQuizzes(merged.slice(0, 60));
+
+        renderHistory();
+        alert("Backup restore ho gaya!");
+
+      } catch (error) {
+        alert("Backup file valid nahi hai.");
+      }
+
+      event.target.value = "";
+    });
+  }
+
+  // INTERNET STATUS
+  function setupNetworkStatus() {
+    const update = () => {
+      $("net").style.display =
+        navigator.onLine ? "none" : "block";
+    };
+
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    update();
+  }
+
+  // SERVICE WORKER
+  function setupServiceWorker() {
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("sw.js")
+          .catch(error => console.error("SW error:", error));
+      });
+    }
+  }
+
+  // APP START
+  function init() {
+    setupTabs();
+    setupSettings();
+
+    $("gen").addEventListener("click", generateQuiz);
+    $("exp").addEventListener("click", exportBackup);
+
+    setupRestore();
+    setupNetworkStatus();
+    setupServiceWorker();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+

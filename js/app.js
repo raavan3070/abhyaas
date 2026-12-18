@@ -247,6 +247,7 @@ The answer must be a zero-based option index from 0 to 3.
     }
   }
 
+  
   // SAVED QUIZZES
   function renderHistory() {
     const list = $("histList");
@@ -280,6 +281,25 @@ The answer must be a zero-based option index from 0 to 3.
       play.textContent = "Khelo";
       play.addEventListener("click", () => quizManager.start(quiz));
 
+      const bookmark = document.createElement("button");
+      bookmark.className = "sec";
+      bookmark.textContent = quiz.bookmarked ? "★ Saved" : "☆ Bookmark";
+
+      bookmark.addEventListener("click", () => {
+        const updated = storage.getQuizzes().map(item => {
+          if (item.id === quiz.id) {
+            return {
+              ...item,
+              bookmarked: !item.bookmarked
+            };
+          }
+          return item;
+        });
+
+        storage.saveQuizzes(updated);
+        renderHistory();
+      });
+
       const remove = document.createElement("button");
       remove.className = "sec";
       remove.textContent = "Delete";
@@ -293,12 +313,13 @@ The answer must be a zero-based option index from 0 to 3.
       });
 
       const actions = document.createElement("div");
-      actions.append(play, " ", remove);
+      actions.append(play, " ", bookmark, " ", remove);
 
       row.append(info, actions);
       list.appendChild(row);
     });
   }
+
 
   // BACKUP DOWNLOAD
   function exportBackup() {

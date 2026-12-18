@@ -40,6 +40,7 @@
 <nav class="tabs" id="mainNavigation">
   <button class="sec active" data-tab="make">🏠 Practice</button>
   <button class="sec" data-tab="hist">📚 Saved Quizzes</button>
+  <button class="sec" data-tab="revision">🔄 Revision</button>
   <button class="sec" data-tab="set">⚙️ Settings</button>
 </nav>
 
@@ -156,7 +157,28 @@
     <input id="imp" type="file" accept="application/json" class="hide">
     <div class="msg">Backup se quizzes ek device se doosre device me le ja sakte ho.</div>
   </div>
+  <!-- REVISION -->
+  <div id="tab-revision" class="card hide">
+    <b>Revision Dashboard</b>
 
+    <div class="revision-stats">
+      <div>
+        <strong id="wrongCount">0</strong>
+        <span>Wrong Questions</span>
+      </div>
+
+      <div>
+        <strong id="skippedCount">0</strong>
+        <span>Skipped Questions</span>
+      </div>
+    </div>
+
+    <h3>❌ Wrong Questions</h3>
+    <div id="wrongList"></div>
+
+    <h3>⏭ Skipped Questions</h3>
+    <div id="skippedList"></div>
+  </div>
   <!-- QUIZ -->
   <div id="quizBox" class="card hide">
     <div id="timer"></div>

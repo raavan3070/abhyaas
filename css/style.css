@@ -422,3 +422,53 @@ body.light {
   flex-shrink: 0;
 }
 
+/* Exam Selection Cards */
+
+.exam-section {
+  margin-bottom: 24px;
+}
+
+.exam-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.exam-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  min-height: 120px;
+  padding: 16px;
+  margin: 0;
+  text-align: left;
+  background: var(--card);
+  color: var(--tx);
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+.exam-card span {
+  font-size: 25px;
+}
+
+.exam-card strong {
+  font-size: 16px;
+}
+
+.exam-card small {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.exam-card.selected {
+  border: 2px solid var(--pri);
+  background: #4f46e510;
+}
+
+.exam-card:active {
+  transform: scale(0.98);
+}
+

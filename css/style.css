@@ -361,3 +361,34 @@ button:disabled {
   }
 }
 
+/* Mobile Navigation */
+.menu-toggle {
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .tabs {
+    display: none;
+    flex-direction: column;
+    padding: 10px;
+    background: var(--card);
+    border: 1px solid var(--bd);
+    border-radius: 14px;
+  }
+
+  .tabs.open {
+    display: flex;
+  }
+
+  .tabs button {
+    width: 100%;
+    text-align: left;
+  }
+}
+
+@media (min-width: 601px) {
+  .menu-toggle {
+    display: none;
+  }
+}
+

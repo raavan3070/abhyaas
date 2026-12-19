@@ -9,14 +9,15 @@
   const quizManager = window.AbhyaasQuiz;
 
   function showTab(tab) {
-    ["make", "hist", "set"].forEach(name => {
-      $("tab-" + name).classList.toggle("hide", name !== tab);
-    });
+  ["make", "hist", "revision", "set"].forEach(name => {
+    $("tab-" + name).classList.toggle("hide", name !== tab);
+  });
 
-    $("quizBox").classList.add("hide");
-    quizManager.stop();
+  $("quizBox").classList.add("hide");
+  quizManager.stop();
 
-    if (tab === "hist") renderHistory();
+  if (tab === "hist") renderHistory();
+  if (tab === "revision") renderRevision();
   }
 
   function setupTabs() {
@@ -247,7 +248,77 @@ The answer must be a zero-based option index from 0 to 3.
     }
   }
 
-  
+  // REVISION DASHBOARD
+function renderRevision() {
+  const wrong = quizManager.getRevisionQuestions("wrong");
+  const skipped = quizManager.getRevisionQuestions("skipped");
+
+  $("wrongCount").textContent = wrong.length;
+  $("skippedCount").textContent = skipped.length;
+
+  renderRevisionList("wrong", wrong, "wrongList");
+  renderRevisionList("skipped", skipped, "skippedList");
+}
+
+function renderRevisionList(type, questions, listId) {
+  const list = $(listId);
+  list.innerHTML = "";
+
+  if (!questions.length) {
+    list.textContent = "Abhi koi pending question nahi hai.";
+    return;
+  }
+
+  questions.forEach((item, index) => {
+    const row = document.createElement("div");
+    row.className = "hist";
+
+    const info = document.createElement("div");
+    info.textContent = (index + 1) + ". " + item.question.q;
+
+    const source = document.createElement("small");
+    source.textContent = item.quizTitle || "Quiz";
+
+    info.appendChild(document.createElement("br"));
+    info.appendChild(source);
+const details = document.createElement("details");
+
+const summary = document.createElement("summary");
+summary.textContent = "Show Answer & Explanation";
+
+const answer = document.createElement("p");
+const correct = Number(item.question.answer);
+
+answer.textContent =
+  "Correct Answer: " +
+  String.fromCharCode(65 + correct) + ") " +
+  (item.question.options[correct] || "");
+
+const explanation = document.createElement("p");
+explanation.textContent =
+  "Explanation: " +
+  (item.question.explanation || "Not available.");
+
+details.append(summary, answer, explanation);
+info.appendChild(details);
+    const revised = document.createElement("button");
+    revised.className = "sec";
+    revised.textContent = "✓ Mark Revised";
+
+    revised.addEventListener("click", () => {
+      quizManager.markRevised(
+        type,
+        item.quizId,
+        item.questionIndex
+      );
+
+      renderRevision();
+    });
+
+    row.append(info, revised);
+    list.appendChild(row);
+  });
+}
   // SAVED QUIZZES
   function renderHistory() {
     const list = $("histList");

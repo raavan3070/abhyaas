@@ -173,14 +173,16 @@ The answer must be a zero-based option index from 0 to 3.
       parts.push({ text: prompt });
 
       const url =
-        "https://generativelanguage.googleapis.com/v1beta/models/" +
-        encodeURIComponent(model) +
-        ":generateContent?key=" +
-        encodeURIComponent(key);
+  "https://generativelanguage.googleapis.com/v1beta/models/" +
+  encodeURIComponent(model) +
+  ":generateContent";
 
       const response = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+  "Content-Type": "application/json",
+  "x-goog-api-key": key
+},
         body: JSON.stringify({
           contents: [{ role: "user", parts }],
           generationConfig: {

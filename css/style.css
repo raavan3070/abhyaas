@@ -471,4 +471,60 @@ body.light {
 .exam-card:active {
   transform: scale(0.98);
 }
+/* REVISION DASHBOARD */
+.revision-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 24px;
+}
 
+.revision-stats > div {
+  padding: 16px;
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  background: var(--card);
+  text-align: center;
+}
+
+.revision-stats strong,
+.revision-stats span {
+  display: block;
+}
+
+.revision-stats strong {
+  font-size: 28px;
+}
+
+.revision-stats span {
+  font-size: 13px;
+  margin-top: 4px;
+  color: var(--mut);
+}
+
+#wrongCount {
+  color: #ef4444;
+}
+
+#skippedCount {
+  color: #d97706;
+}
+
+#tab-revision details {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+#tab-revision summary {
+  cursor: pointer;
+  color: var(--pri);
+}
+
+@media (max-width: 600px) {
+  #tab-revision .hist {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}

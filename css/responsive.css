@@ -87,3 +87,13 @@
     margin: 0;
   }
 }
+@media (max-width: 1099px) {
+  .menu-toggle {
+    display: grid !important;
+    place-items: center;
+  }
+
+  .tabs#mainNavigation.open {
+    display: flex !important;
+  }
+}

@@ -3,196 +3,209 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Abhyaas</title>
+<title>Abhyaas — Exam Practice Hub</title>
+<meta name="theme-color" content="#17212b">
 <link rel="stylesheet" href="css/style.css">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4f46e5">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="abhyaas-logo.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 </head>
-<body>
+<body class="light">
 <div class="wrap">
-  <h1>📘 Abhyaas</h1>
-  <div id="net">📴 Offline ho. Saved quizzes khel sakte ho, naya quiz banane ke liye internet chahiye.</div>
+  <div id="net">Offline mode — saved quizzes are available. Internet is required to create a new quiz.</div>
 
-
-<header class="app-header">
-  <div class="brand">
-    <div class="brand-icon">📘</div>
-    <div>
-      <h1>Abhyaas</h1>
-      <p>Your Personal Exam Practice Hub</p>
+  <header class="app-header">
+    <div class="brand">
+      <img class="brand-icon" src="abhyaas-logo.svg" alt="Abhyaas logo">
+      <div class="brand-copy">
+        <h1>Abhyaas</h1>
+        <p>Your Personal Exam Practice Hub</p>
+      </div>
     </div>
-  </div>
+    <div class="header-actions">
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" aria-pressed="false">☾</button>
+    </div>
+  </header>
 
-  <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
-    ☰
-  </button>
-  
-<button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-  🌙
-</button>
-
-</header>
-
-<nav class="tabs" id="mainNavigation">
-  <button class="sec active" data-tab="make">🏠 Practice</button>
-  <button class="sec" data-tab="hist">📚 Saved Quizzes</button>
-  <button class="sec" data-tab="revision">🔄 Revision</button>
-  <button class="sec" data-tab="set">⚙️ Settings</button>
-</nav>
-
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+  <nav class="tabs" id="mainNavigation" aria-label="Main navigation">
+    <div class="drawer-brand"><img src="abhyaas-logo.svg" alt=""><div><strong>Abhyaas</strong><small>STAY CONSISTENT</small></div></div>
+    <button class="sec active" data-tab="make">⌂ &nbsp; Dashboard</button>
+    <button class="sec" data-tab="make">✎ &nbsp; Practice</button>
+    <button class="sec" data-tab="hist">▤ &nbsp; Saved Quizzes</button>
+    <button class="sec" data-tab="revision">↻ &nbsp; Revision</button>
+    <button class="sec" data-tab="set">⚙ &nbsp; Settings</button>
+    <button class="sec" data-tab="safety">♧ &nbsp; Safety &amp; Privacy</button>
+    <button class="sec" id="jumpMyLinks" type="button">↗ &nbsp; My Links</button>
+    <div class="drawer-divider"></div>
+    <div class="drawer-section-title">MY LINKS</div>
+    <div id="customLinksList" class="custom-links-list"><p class="drawer-muted">No custom links yet.</p></div>
+    <form id="customLinkForm" class="custom-link-form">
+      <input id="customLinkName" type="text" maxlength="30" placeholder="Link name" aria-label="Link name" required>
+      <input id="customLinkUrl" type="url" placeholder="https://example.com" aria-label="Link URL" required>
+      <input id="linkSubmit" class="link-add-submit" type="submit" value="+ Add link">
+    </form>
+    <div class="drawer-credit"><span>DEVELOPED BY</span><strong>PRANSHU <b>🔱</b></strong><small>Built with focus. Designed for progress.</small></div>
+  </nav>
 
   <!-- SETTINGS -->
-  <div id="tab-set" class="card hide">
-    <b>Settings</b>
-    <label>Gemini API Key (free: aistudio.google.com/apikey)</label>
-    <input id="key" type="password" placeholder="AIza...">
-    <label>Model</label>
-    <input id="model" placeholder="gemini-2.5-flash">
-    <div class="msg">Key sirf tumhare browser me save hoti hai (localStorage). Kisi ko share mat karna. Agar model error de to naya model name yahan daal dena.</div>
-    <button id="saveSet">Save</button>
-  </div>
+  <section id="tab-set" class="card hide">
+    <div class="section-heading"><p class="eyebrow">AI CONNECTIONS</p><h2>Universal AI Provider System</h2><p>Provider switch karo, key aur model save karo — quiz engine same rahega.</p></div>
+    <label for="provider">AI Provider</label>
+    <select id="provider">
+      <option value="gemini">Google Gemini</option>
+      <option value="claude">Anthropic Claude</option>
+      <option value="deepseek">DeepSeek</option>
+      <option value="openai">OpenAI-compatible (OpenAI default)</option>
+      <option value="custom">Custom OpenAI-compatible API</option>
+    </select>
+    <p id="providerHelp" class="msg"></p>
+    <label for="apiKey">API Key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Paste selected provider API key">
+    <label for="model">Model ID</label><input id="model" placeholder="e.g. gemini-2.5-flash">
+    <p id="modelHelp" class="msg"></p>
+    <div id="endpointWrap"><label for="endpoint">API Endpoint</label><input id="endpoint" type="url" placeholder="https://api.example.com/v1/chat/completions"></div>
+    <p class="msg">Provider keys are saved locally in this browser only. GitHub Pages frontend storage is not a secure server vault. Never paste a key into public code or share it. Some providers may block direct browser requests through CORS or account policy.</p>
+    <div class="settings-actions"><button id="saveSet">Save Settings</button><button id="testProvider" class="sec" type="button">Test Connection</button></div>
+    <div id="settingsStatus" class="msg" role="status"></div>
+  </section>
 
-  <!-- MAKE -->
-  <div id="tab-make">
-  <div class="dashboard-welcome">
-  <p class="welcome-label">WELCOME TO ABHYAAS</p>
-  <h2>Welcome back!</h2>
-  <p>Your preparation. Your progress. Your success.</p>
+  <!-- SAFETY & PRIVACY -->
+  <section id="tab-safety" class="card hide">
+    <div class="section-heading"><p class="eyebrow">BE INFORMED</p><h2>Safety &amp; Privacy</h2><p>How Abhyaas stores and uses your information.</p></div>
+    <ul class="privacy-list">
+      <li><strong>Local storage:</strong> saved quizzes, revision records, theme, personal links and provider settings are stored in this browser on this device.</li>
+      <li><strong>API keys:</strong> keys are not embedded in the website source, but a key entered into a browser-based public app is not protected like a server-side secret.</li>
+      <li><strong>AI requests:</strong> when you generate a quiz, your prompt and selected uploaded material are sent to the AI provider you selected. Check that provider's privacy and billing terms.</li>
+      <li><strong>Backups:</strong> use Saved Quizzes → Download backup to keep a copy. Backups may contain your quiz content; store them carefully.</li>
+      <li><strong>Personal links:</strong> links are saved locally and open in a new tab. Only add websites you trust.</li>
+    </ul>
+  </section>
+  <!-- PRACTICE -->
+  <main id="tab-make">
+    <section class="dashboard-welcome">
+      <div class="welcome-content">
+        <p class="eyebrow">YOUR PREPARATION SPACE</p>
+        <h2>Build your edge,<br>one quiz at a time.</h2>
+        <p>Focused practice. Clear progress. Better preparation.</p>
+      </div>
+      <div class="welcome-stats">
+        <div><strong id="totalQuizzes">0</strong><span>Quizzes created</span></div>
+        <div><strong id="practiceStatus">Ready</strong><span>Practice status</span></div>
+      </div>
+      <div class="hero-orbit orbit-one"></div>
+      <div class="hero-orbit orbit-two"></div>
+    </section>
 
-  <div class="welcome-stats">
-    <div>
-      <strong id="totalQuizzes">0</strong>
-      <span>Quizzes Created</span>
-    </div>
-    <div>
-      <strong id="practiceStatus">Ready</strong>
-      <span>Practice Status</span>
-    </div>
-  </div>
-</div>
+    <section class="exam-section">
+      <div class="section-heading">
+        <p class="eyebrow">CHOOSE YOUR GOAL</p>
+        <h2>Select your exam</h2>
+        <p>Choose a target to focus your practice.</p>
+      </div>
+      <div class="exam-grid">
+        <button class="exam-card" data-exam="SSC"><span class="exam-symbol">01</span><strong>SSC</strong><small>CGL, CHSL, MTS</small></button>
+        <button class="exam-card" data-exam="CDS"><span class="exam-symbol">02</span><strong>CDS</strong><small>IMA, INA, AFA, OTA</small></button>
+        <button class="exam-card" data-exam="Railway"><span class="exam-symbol">03</span><strong>Railway</strong><small>RRB examinations</small></button>
+        <button class="exam-card" data-exam="CAPF"><span class="exam-symbol">04</span><strong>CAPF</strong><small>Assistant Commandant</small></button>
+      </div>
+    </section>
 
-<div class="exam-section">
-  <div class="section-heading">
-    <p class="welcome-label">CHOOSE YOUR GOAL</p>
-    <h2>Select Your Exam</h2>
-    <p>Choose an exam to focus your practice.</p>
-  </div>
+    <section class="section-heading practice-heading">
+      <p class="eyebrow">PRACTICE BUILDER</p>
+      <h2>Create a new quiz</h2>
+      <p>Choose your subject, add a topic or study material, and start.</p>
+    </section>
 
-  <div class="exam-grid">
-    <button class="exam-card" data-exam="SSC">
-      <span>📊</span>
-      <strong>SSC</strong>
-      <small>CGL, CHSL, MTS</small>
-    </button>
-
-    <button class="exam-card" data-exam="CDS">
-      <span>🎖️</span>
-      <strong>CDS</strong>
-      <small>IMA, INA, AFA, OTA</small>
-    </button>
-
-    <button class="exam-card" data-exam="Railway">
-      <span>🚆</span>
-      <strong>Railway</strong>
-      <small>RRB Exams</small>
-    </button>
-
-    <button class="exam-card" data-exam="CAPF">
-      <span>🏛️</span>
-      <strong>CAPF</strong>
-      <small>Assistant Commandant</small>
-    </button>
-  </div>
-</div>
-
-<div class="section-heading">
-  <div>
-    <p class="welcome-label">START PRACTICING</p>
-    <h2>Create Your Quiz</h2>
-    <p>Choose a subject and test your preparation.</p>
-  </div>
-</div>
-
-    <div class="card">
-      <label>Subject</label>
+    <section class="card form-card">
+      <label for="subject">Subject</label>
       <select id="subject">
         <option>Maths</option><option>Reasoning</option><option>English</option>
         <option>General Awareness / GK</option><option>History</option><option>Geography</option>
         <option>Polity</option><option>Economics</option><option>Physics</option>
         <option>Chemistry</option><option>Biology</option><option>Current Affairs</option><option>Other</option>
       </select>
-      <label>Topic (optional, e.g. Ratio and Proportion)</label>
-      <input id="topic" placeholder="Topic ka naam">
-      <label>PDF / photo upload (optional, multiple chalega: annotated, plain, notes)</label>
-      <input id="files" type="file" multiple accept="application/pdf,image/*">
-      <label>Extra instruction (optional)</label>
-      <textarea id="extra" rows="2" placeholder="e.g. SSC CGL tier-1 level, shortcut method explanation me do"></textarea>
-      <div class="row">
-        <div><label>Basic</label><input id="nb" type="number" min="0" value="10"></div>
-        <div><label>Medium</label><input id="nm" type="number" min="0" value="10"></div>
-        <div><label>Hard</label><input id="nh" type="number" min="0" value="0"></div>
-      </div>
-      <div class="row">
-        <div><label>Language</label>
-          <select id="lang"><option>Hinglish</option><option>English</option><option>Hindi</option></select></div>
-        <div><label>Timer (min, 0 = off)</label><input id="mins" type="number" min="0" value="0"></div>
-      </div>
-      <button id="gen">Quiz Banao</button>
-      <div id="status" class="msg"></div>
-    </div>
-  </div>
 
-  <!-- HISTORY -->
-  <div id="tab-hist" class="card hide">
-    <b>Saved Quizzes</b>
+      <label for="topic">Topic <span class="optional">(optional)</span></label>
+      <input id="topic" placeholder="e.g. Ratio and Proportion">
+
+      <label for="files">Upload PDF / photos <span class="optional">(optional, multiple files)</span></label>
+      <input id="files" type="file" multiple accept="application/pdf,image/*">
+
+      <label for="extra">Extra instructions <span class="optional">(optional)</span></label>
+      <textarea id="extra" rows="3" placeholder="e.g. SSC CGL Tier 1 level; explain shortcuts"></textarea>
+
+      <div class="field-grid three">
+        <div><label for="nb">Basic</label><input id="nb" type="number" min="0" value="10"></div>
+        <div><label for="nm">Medium</label><input id="nm" type="number" min="0" value="10"></div>
+        <div><label for="nh">Hard</label><input id="nh" type="number" min="0" value="0"></div>
+      </div>
+      <div class="field-grid two">
+        <div><label for="lang">Language</label><select id="lang"><option>Hinglish</option><option>English</option><option>Hindi</option></select></div>
+        <div><label for="mins">Timer (minutes)</label><input id="mins" type="number" min="0" value="0"></div>
+      </div>
+      <button id="gen" class="primary-action">Generate Quiz <span aria-hidden="true">→</span></button>
+      <div id="status" class="msg" role="status"></div>
+    </section>
+  </main>
+
+  <!-- SAVED QUIZZES -->
+  <section id="tab-hist" class="card hide">
+    <div class="section-heading">
+      <p class="eyebrow">YOUR LIBRARY</p>
+      <h2>Saved quizzes</h2>
+      <p>Pick up where you left off.</p>
+    </div>
     <div id="histList"></div>
-    <div class="row">
-      <button class="sec" id="exp">Backup download</button>
-      <button class="sec" id="impBtn">Backup restore</button>
+    <div class="row backup-actions">
+      <button class="sec" id="exp">Download backup</button>
+      <button class="sec" id="impBtn">Restore backup</button>
     </div>
     <input id="imp" type="file" accept="application/json" class="hide">
-    <div class="msg">Backup se quizzes ek device se doosre device me le ja sakte ho.</div>
-  </div>
+    <p class="msg">Use backup to move quizzes between devices.</p>
+  </section>
+
   <!-- REVISION -->
-  <div id="tab-revision" class="card hide">
-    <b>Revision Dashboard</b>
-
-    <div class="revision-stats">
-      <div>
-        <strong id="wrongCount">0</strong>
-        <span>Wrong Questions</span>
-      </div>
-
-      <div>
-        <strong id="skippedCount">0</strong>
-        <span>Skipped Questions</span>
-      </div>
+  <section id="tab-revision" class="card hide">
+    <div class="section-heading">
+      <p class="eyebrow">LEARN FROM MISTAKES</p>
+      <h2>Revision dashboard</h2>
+      <p>Revisit questions that need another look.</p>
     </div>
-
-    <h3>❌ Wrong Questions</h3>
+    <div class="revision-stats">
+      <div><strong id="wrongCount">0</strong><span>Wrong questions</span></div>
+      <div><strong id="skippedCount">0</strong><span>Skipped questions</span></div>
+    </div>
+    <h3>Wrong questions</h3>
     <div id="wrongList"></div>
-
-    <h3>⏭ Skipped Questions</h3>
+    <h3>Skipped questions</h3>
     <div id="skippedList"></div>
-  </div>
+  </section>
+
   <!-- QUIZ -->
-  <div id="quizBox" class="card hide">
+  <section id="quizBox" class="card hide">
     <div id="timer"></div>
-    <div id="quizTitle" style="font-weight:700;margin-bottom:12px"></div>
+    <div id="quizTitle" class="quiz-title"></div>
     <div id="qs"></div>
-    <button id="submit">Submit</button>
-    <button id="retry" class="sec hide">Dobara Try Karo</button>
+    <button id="submit">Submit answers</button>
+    <button id="retry" class="sec hide">Try again</button>
     <div id="result" class="score"></div>
-  </div>
+  </section>
 </div>
+
+<footer class="site-footer">
+  <div class="footer-brand">ABHYAAS <span>·</span> YOUR PERSONAL EXAM PRACTICE HUB</div>
+  <div class="footer-credit"><span>DEVELOPED BY</span><strong>PRANSHU <b>🔱</b></strong><small>Built with focus. Designed for progress.</small></div>
+  <small>Stay focused. Keep practising. Keep progressing.</small>
+</footer>
 
 <script src="js/storage.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/quiz.js"></script>
+<script src="js/providers.js"></script>
 <script src="js/app.js"></script>
+
 </body>
 </html>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "abhyaas-v3";
+const CACHE_NAME = "abhyaas-v4";
 
 const ASSETS = [
   "./",

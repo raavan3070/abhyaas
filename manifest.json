@@ -1,6 +1,6 @@
 {
-  "name": "Mera Quiz Maker",
-  "short_name": "QuizMaker",
+  "name": "Abhyaas"
+"short_name": "Abhyaas"
   "description": "Personal AI quiz practice app",
   "start_url": "./index.html",
   "scope": "./",

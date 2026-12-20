@@ -9,8 +9,13 @@
   const quizManager = window.AbhyaasQuiz;
 
   function showTab(tab) {
-  ["make", "hist", "revision", "set"].forEach(name => {
-    $("tab-" + name).classList.toggle("hide", name !== tab);
+  const tabs = ["make", "hist", "revision", "set", "safety"];
+
+  tabs.forEach(name => {
+    const section = $("tab-" + name);
+    if (section) {
+      section.classList.toggle("hide", name !== tab);
+    }
   });
 
   $("quizBox").classList.add("hide");

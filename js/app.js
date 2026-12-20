@@ -47,6 +47,7 @@
       alert("Settings saved!");
       showTab("make");
     });
+  }
 
 
   // FILE CONVERSION
@@ -483,6 +484,7 @@ info.appendChild(details);
   function init() {
     setupTabs();
     setupSettings();
+   showTab("make");
 
     $("gen").addEventListener("click", generateQuiz);
     $("exp").addEventListener("click", exportBackup);

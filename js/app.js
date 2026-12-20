@@ -35,22 +35,42 @@
 
   // SETTINGS
   function setupSettings() {
-    $("key").value = settings.getApiKey();
-    $("model").value = settings.getModel();
+    const provider = $("provider");
+
+    function loadSettings() {
+      $("apiKey").value = settings.getApiKey();
+      $("model").value = settings.getModel();
+      $("endpoint").value = settings.getEndpoint();
+      $("endpointWrap").classList.toggle(
+        "hide", provider.value === "gemini"
+      );
+    }
+
+    provider.value = settings.getProvider();
+    loadSettings();
+
+    provider.addEventListener("change", () => {
+      const p = provider.value;
+      const defaults = window.AbhyaasProviders.getDefaults(p);
+
+      $("apiKey").value = "";
+      $("model").value = defaults.model;
+      $("endpoint").value = defaults.endpoint;
+      $("endpointWrap").classList.toggle("hide", p === "gemini");
+      $("settingsStatus").textContent = "";
+    });
 
     $("saveSet").addEventListener("click", () => {
       const saved = settings.save(
-        $("key").value,
-        $("model").value
+        $("apiKey").value,
+        $("model").value,
+        provider.value,
+        $("endpoint").value
       );
 
-      if (!saved) {
-        alert("Settings save nahi hui. Storage check karo.");
-        return;
-      }
-
-      alert("Settings saved!");
-      showTab("make");
+      $("settingsStatus").textContent = saved
+        ? "Settings saved successfully!"
+        : "Settings save nahi hui.";
     });
   }
 
@@ -87,7 +107,7 @@
 
     if (!key) {
       showTab("set");
-      status.textContent = "Pehle Gemini API key save karo.";
+      status.textContent = "Pehle selected AI provider ki API key save karo.";
       return;
     }
 
@@ -174,44 +194,22 @@ Return ONLY valid JSON in this format:
 The answer must be a zero-based option index from 0 to 3.
 `;
 
-      parts.push({ text: prompt });
-
-      const url =
-  "https://generativelanguage.googleapis.com/v1beta/models/" +
-  encodeURIComponent(model) +
-  ":generateContent";
-
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-  "Content-Type": "application/json",
-  "x-goog-api-key": key
-},
-        body: JSON.stringify({
-          contents: [{ role: "user", parts }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 0.7
-          }
-        })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data?.error?.message || "API request failed: " + response.status
-        );
-      }
+            parts.push({ text: prompt });
 
       const responseText =
-        data?.candidates?.[0]?.content?.parts
-          ?.map(part => part.text || "")
-          .join("") || "";
+        await window.AbhyaasProviders.generate(
+          settings.getProvider(),
+          key,
+          model,
+          prompt,
+          settings.getEndpoint()
+        );
 
       if (!responseText) {
         throw new Error("AI se empty response mila. Dobara try karo.");
       }
+
+      const quiz = parseJSON(responseText);
 
       const quiz = parseJSON(responseText);
 

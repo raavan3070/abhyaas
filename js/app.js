@@ -48,8 +48,6 @@
       showTab("make");
     });
 
-    if (!settings.getApiKey()) showTab("set");
-  }
 
   // FILE CONVERSION
   function fileToBase64(file) {

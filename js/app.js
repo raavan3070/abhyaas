@@ -248,8 +248,6 @@ The answer must be a zero-based option index from 0 to 3.
 
       const quiz = parseJSON(responseText);
 
-      const quiz = parseJSON(responseText);
-
       if (!Array.isArray(quiz.questions) || !quiz.questions.length) {
         throw new Error("Valid questions nahi mile.");
       }

@@ -72,6 +72,43 @@
         ? "Settings saved successfully!"
         : "Settings save nahi hui.";
     });
+       // TEST AI PROVIDER CONNECTION
+    $("testProvider").addEventListener("click", async () => {
+      const status = $("settingsStatus");
+      const button = $("testProvider");
+
+      const key = $("apiKey").value.trim();
+      const model = $("model").value.trim();
+      const endpoint = $("endpoint").value.trim();
+
+      if (!key || !model) {
+        status.textContent = "API key aur Model ID required hain.";
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = "Testing connection...";
+
+      try {
+        const result = await window.AbhyaasProviders.generate(
+          provider.value,
+          key,
+          model,
+          'Return only this JSON: {"status":"connected"}',
+          endpoint
+        );
+
+        if (!result) {
+          throw new Error("Empty response received.");
+        }
+
+        status.textContent = "Connection successful!";
+      } catch (error) {
+        status.textContent = "Connection failed: " + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
   }
 
 

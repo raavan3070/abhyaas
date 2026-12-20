@@ -1,28 +1,44 @@
-// Abhyaas - Settings Management
+// Abhyaas - Universal Settings
 
 window.AbhyaasSettings = {
+  getProvider() {
+    return AbhyaasStorage.get("provider", "gemini");
+  },
+
   getApiKey() {
-    return window.AbhyaasStorage.get("gkey", "");
+    return AbhyaasStorage.get(
+      "key_" + this.getProvider(), ""
+    );
   },
 
   getModel() {
-    return window.AbhyaasStorage.get(
-      "gmodel",
-      "gemini-2.5-flash"
+    const p = this.getProvider();
+
+    return AbhyaasStorage.get(
+      "model_" + p,
+      AbhyaasProviders.getDefaults(p).model
     );
   },
 
-  save(apiKey, model) {
-    const keySaved = window.AbhyaasStorage.set(
-      "gkey",
-      apiKey.trim()
-    );
+  getEndpoint() {
+    const p = this.getProvider();
 
-    const modelSaved = window.AbhyaasStorage.set(
-      "gmodel",
-      model.trim() || "gemini-2.5-flash"
+    return AbhyaasStorage.get(
+      "endpoint_" + p,
+      AbhyaasProviders.getDefaults(p).endpoint
     );
+  },
 
-    return keySaved && modelSaved;
+  save(key, model, provider, endpoint) {
+    const p = provider || "gemini";
+
+    const results = [
+      AbhyaasStorage.set("provider", p),
+      AbhyaasStorage.set("key_" + p, key.trim()),
+      AbhyaasStorage.set("model_" + p, model.trim()),
+      AbhyaasStorage.set("endpoint_" + p, endpoint.trim())
+    ];
+
+    return results.every(Boolean);
   }
 };
